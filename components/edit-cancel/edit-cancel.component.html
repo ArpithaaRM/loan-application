@@ -1,0 +1,497 @@
+<div class="container-fluid">
+  
+  <!-- Header Section -->
+  <div class="row mb-4">
+    <div class="col-12 text-center">
+      <div class="d-inline-flex align-items-center px-4 py-2 bg-info bg-opacity-10 rounded-pill mb-3">
+        <lucide-icon [img]="EditIcon" class="text-info me-2" style="width: 1.25rem; height: 1.25rem;"></lucide-icon>
+        <span class="text-info fw-medium">Edit Application</span>
+      </div>
+      <p class="text-muted mb-0">Make changes to your loan application details.</p>
+    </div>
+  </div>
+
+  <!-- Unsaved Changes Warning -->
+  @if (hasUnsavedChanges) {
+    <div class="alert alert-warning border-0 mb-4">
+      <div class="d-flex align-items-center">
+        <lucide-icon [img]="AlertCircleIcon" class="text-warning me-3" style="width: 1.25rem; height: 1.25rem;"></lucide-icon>
+        <div>
+          <strong>You have unsaved changes</strong>
+          <br>
+          <small>Don't forget to save your changes before leaving this page.</small>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Section Navigation Tabs -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <ul class="nav nav-pills nav-fill bg-light rounded-3 p-2">
+        <li class="nav-item">
+          <button 
+            [class]="'nav-link ' + (activeSection === 'personal' ? 'active' : '')"
+            (click)="activeSection = 'personal'"
+            type="button">
+            <lucide-icon [img]="UserIcon" class="me-2" style="width: 1rem; height: 1rem;"></lucide-icon>
+            Personal Details
+            @if (!isPersonalSectionValid() && getPersonalErrorCount() > 0) {
+              <span class="badge bg-danger ms-2">{{ getPersonalErrorCount() }}</span>
+            }
+          </button>
+        </li>
+        <li class="nav-item">
+          <button 
+            [class]="'nav-link ' + (activeSection === 'loan' ? 'active' : '')"
+            (click)="activeSection = 'loan'"
+            type="button">
+            <lucide-icon [img]="CreditCardIcon" class="me-2" style="width: 1rem; height: 1rem;"></lucide-icon>
+            Loan Details
+            @if (!isLoanSectionValid() && getLoanErrorCount() > 0) {
+              <span class="badge bg-danger ms-2">{{ getLoanErrorCount() }}</span>
+            }
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <form [formGroup]="editForm" (ngSubmit)="onSave()">
+    
+    <!-- Personal Details Section -->
+    @if (activeSection === 'personal') {
+      <div class="tab-content">
+        
+        <!-- Basic Information Card -->
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-header bg-primary bg-opacity-5 border-0 py-3">
+            <h5 class="mb-0 fw-semibold text-dark d-flex align-items-center">
+              <lucide-icon [img]="UserIcon" class="text-primary me-3" style="width: 1.5rem; height: 1.5rem;"></lucide-icon>
+              Basic Information
+            </h5>
+          </div>
+          <div class="card-body p-4">
+            <div class="row g-3">
+              <!-- First Name -->
+              <div class="col-md-6">
+                <label for="firstName" class="form-label fw-medium">
+                  First Name <span class="text-danger">*</span>
+                </label>
+                <input
+                  id="firstName"
+                  type="text"
+                  formControlName="firstName"
+                  [class]="'form-control ' + (isFieldInvalid('firstName') ? 'is-invalid' : '')"
+                  placeholder="Enter your first name"
+                />
+                @if (getFieldError('firstName')) {
+                  <div class="invalid-feedback">{{ getFieldError('firstName') }}</div>
+                }
+              </div>
+
+              <!-- Last Name -->
+              <div class="col-md-6">
+                <label for="lastName" class="form-label fw-medium">
+                  Last Name <span class="text-danger">*</span>
+                </label>
+                <input
+                  id="lastName"
+                  type="text"
+                  formControlName="lastName"
+                  [class]="'form-control ' + (isFieldInvalid('lastName') ? 'is-invalid' : '')"
+                  placeholder="Enter your last name"
+                />
+                @if (getFieldError('lastName')) {
+                  <div class="invalid-feedback">{{ getFieldError('lastName') }}</div>
+                }
+              </div>
+
+              <!-- Email -->
+              <div class="col-md-6">
+                <label for="email" class="form-label fw-medium">
+                  Email Address <span class="text-danger">*</span>
+                </label>
+                <input
+                  id="email"
+                  type="email"
+                  formControlName="email"
+                  [class]="'form-control ' + (isFieldInvalid('email') ? 'is-invalid' : '')"
+                  placeholder="Enter your email address"
+                />
+                @if (getFieldError('email')) {
+                  <div class="invalid-feedback">{{ getFieldError('email') }}</div>
+                }
+              </div>
+
+              <!-- Phone -->
+              <div class="col-md-6">
+                <label for="phone" class="form-label fw-medium">
+                  Phone Number <span class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                  <select formControlName="countryCode" class="form-select flex-shrink-0" style="max-width: 80px;">
+                    <option value="+91">+91</option>
+                  </select>
+                  <input
+                    id="phone"
+                    type="tel"
+                    formControlName="phone"
+                    [class]="'form-control ' + (isFieldInvalid('phone') ? 'is-invalid' : '')"
+                    placeholder="Enter 10-digit mobile number"
+                    maxlength="10"
+                  />
+                  @if (getFieldError('phone')) {
+                    <div class="invalid-feedback">{{ getFieldError('phone') }}</div>
+                  }
+                </div>
+              </div>
+
+              <!-- Date of Birth -->
+              <div class="col-md-6">
+                <label for="dateOfBirth" class="form-label fw-medium">
+                  Date of Birth <span class="text-danger">*</span>
+                </label>
+                <input
+                  id="dateOfBirth"
+                  type="date"
+                  formControlName="dateOfBirth"
+                  [class]="'form-control ' + (isFieldInvalid('dateOfBirth') ? 'is-invalid' : '')"
+                />
+                @if (getFieldError('dateOfBirth')) {
+                  <div class="invalid-feedback">{{ getFieldError('dateOfBirth') }}</div>
+                }
+              </div>
+
+              <!-- Aadhaar Number -->
+              <div class="col-md-6">
+                <label for="aadhaarNumber" class="form-label fw-medium">
+                  Aadhaar Number <span class="text-danger">*</span>
+                </label>
+                <input
+                  id="aadhaarNumber"
+                  type="text"
+                  formControlName="aadhaarNumber"
+                  [class]="'form-control ' + (isFieldInvalid('aadhaarNumber') ? 'is-invalid' : '')"
+                  placeholder="Enter 12-digit Aadhaar number"
+                  maxlength="12"
+                />
+                @if (getFieldError('aadhaarNumber')) {
+                  <div class="invalid-feedback">{{ getFieldError('aadhaarNumber') }}</div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Address Information Card -->
+        <div class="card border-0 shadow-sm mb-4" formGroupName="address">
+          <div class="card-header bg-success bg-opacity-5 border-0 py-3">
+            <h5 class="mb-0 fw-semibold text-dark">Address Information</h5>
+          </div>
+          <div class="card-body p-4">
+            <div class="row g-3">
+              <!-- Street Address -->
+              <div class="col-12">
+                <label for="street" class="form-label fw-medium">
+                  Street Address <span class="text-danger">*</span>
+                </label>
+                <input
+                  id="street"
+                  type="text"
+                  formControlName="street"
+                  [class]="'form-control ' + (isFieldInvalid('address.street') ? 'is-invalid' : '')"
+                  placeholder="Enter your street address"
+                />
+                @if (getFieldError('address.street')) {
+                  <div class="invalid-feedback">{{ getFieldError('address.street') }}</div>
+                }
+              </div>
+
+              <!-- City -->
+              <div class="col-md-4">
+                <label for="city" class="form-label fw-medium">
+                  City <span class="text-danger">*</span>
+                </label>
+                <input
+                  id="city"
+                  type="text"
+                  formControlName="city"
+                  [class]="'form-control ' + (isFieldInvalid('address.city') ? 'is-invalid' : '')"
+                  placeholder="Enter your city"
+                />
+                @if (getFieldError('address.city')) {
+                  <div class="invalid-feedback">{{ getFieldError('address.city') }}</div>
+                }
+              </div>
+
+              <!-- State -->
+              <div class="col-md-4">
+                <label for="state" class="form-label fw-medium">
+                  State <span class="text-danger">*</span>
+                </label>
+                <select
+                  id="state"
+                  formControlName="state"
+                  [class]="'form-select ' + (isFieldInvalid('address.state') ? 'is-invalid' : '')"
+                >
+                  <option value="">Select State</option>
+                  @for (state of indianStates; track state) {
+                    <option [value]="state">{{ state }}</option>
+                  }
+                </select>
+                @if (getFieldError('address.state')) {
+                  <div class="invalid-feedback">{{ getFieldError('address.state') }}</div>
+                }
+              </div>
+
+              <!-- PIN Code -->
+              <div class="col-md-4">
+                <label for="pinCode" class="form-label fw-medium">
+                  PIN Code <span class="text-danger">*</span>
+                </label>
+                <input
+                  id="pinCode"
+                  type="text"
+                  formControlName="pinCode"
+                  [class]="'form-control ' + (isFieldInvalid('address.pinCode') ? 'is-invalid' : '')"
+                  placeholder="Enter PIN code"
+                  maxlength="6"
+                />
+                @if (getFieldError('address.pinCode')) {
+                  <div class="invalid-feedback">{{ getFieldError('address.pinCode') }}</div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Occupation Details Card -->
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-header bg-warning bg-opacity-5 border-0 py-3">
+            <h5 class="mb-0 fw-semibold text-dark">Occupation Details</h5>
+          </div>
+          <div class="card-body p-4">
+            
+            <!-- Occupation Type Selection -->
+            <div class="mb-4">
+              <label class="form-label fw-medium mb-3">
+                Occupation Type <span class="text-danger">*</span>
+              </label>
+              <div class="row g-3">
+                @for (type of occupationTypes; track type.value) {
+                  <div class="col-md-4">
+                    <input
+                      type="radio"
+                      formControlName="occupationType"
+                      [value]="type.value"
+                      [id]="'occupation-' + type.value"
+                      class="btn-check"
+                    />
+                    <label [for]="'occupation-' + type.value" class="btn btn-outline-primary w-100 p-3">
+                      <div class="fw-medium">{{ type.label }}</div>
+                    </label>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <!-- Employment Details -->
+            @if (currentOccupationType === 'employed') {
+              <div formGroupName="employment">
+                <h6 class="fw-semibold text-dark mb-3">Employment Information</h6>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label for="employer" class="form-label fw-medium">
+                      Employer Name <span class="text-danger">*</span>
+                    </label>
+                    <input
+                      id="employer"
+                      type="text"
+                      formControlName="employer"
+                      [class]="'form-control ' + (isFieldInvalid('employment.employer') ? 'is-invalid' : '')"
+                      placeholder="Enter employer name"
+                    />
+                    @if (getFieldError('employment.employer')) {
+                      <div class="invalid-feedback">{{ getFieldError('employment.employer') }}</div>
+                    }
+                  </div>
+
+                  <div class="col-md-6">
+                    <label for="jobTitle" class="form-label fw-medium">
+                      Job Title <span class="text-danger">*</span>
+                    </label>
+                    <input
+                      id="jobTitle"
+                      type="text"
+                      formControlName="jobTitle"
+                      [class]="'form-control ' + (isFieldInvalid('employment.jobTitle') ? 'is-invalid' : '')"
+                      placeholder="Enter job title"
+                    />
+                    @if (getFieldError('employment.jobTitle')) {
+                      <div class="invalid-feedback">{{ getFieldError('employment.jobTitle') }}</div>
+                    }
+                  </div>
+
+                  <div class="col-md-6">
+                    <label for="annualIncome" class="form-label fw-medium">
+                      Annual Income (₹) <span class="text-danger">*</span>
+                    </label>
+                    <div class="input-group">
+                      <span class="input-group-text">₹</span>
+                      <input
+                        id="annualIncome"
+                        type="text"
+                        formControlName="annualIncome"
+                        [class]="'form-control ' + (isFieldInvalid('employment.annualIncome') ? 'is-invalid' : '')"
+                        placeholder="Enter annual income"
+                        (input)="formatCurrency($event, 'employment.annualIncome')"
+                      />
+                      @if (getFieldError('employment.annualIncome')) {
+                        <div class="invalid-feedback">{{ getFieldError('employment.annualIncome') }}</div>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="col-md-6">
+                    <label for="employmentType" class="form-label fw-medium">
+                      Employment Type <span class="text-danger">*</span>
+                    </label>
+                    <select id="employmentType" formControlName="employmentType" class="form-select">
+                      @for (type of employmentTypes; track type.value) {
+                        <option [value]="type.value">{{ type.label }}</option>
+                      }
+                    </select>
+                  </div>
+
+                  <div class="col-12">
+                    <label for="yearsEmployed" class="form-label fw-medium">
+                      Years of Employment <span class="text-danger">*</span>
+                    </label>
+                    <input
+                      id="yearsEmployed"
+                      type="number"
+                      formControlName="yearsEmployed"
+                      [class]="'form-control ' + (isFieldInvalid('employment.yearsEmployed') ? 'is-invalid' : '')"
+                      placeholder="Enter years of employment"
+                      min="0"
+                      step="0.5"
+                    />
+                    @if (getFieldError('employment.yearsEmployed')) {
+                      <div class="invalid-feedback">{{ getFieldError('employment.yearsEmployed') }}</div>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Loan Details Section -->
+    @if (activeSection === 'loan') {
+      <div class="tab-content">
+        
+        <!-- Loan Amount Card -->
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-header bg-primary bg-opacity-5 border-0 py-3">
+            <h5 class="mb-0 fw-semibold text-dark">Loan Details</h5>
+          </div>
+          <div class="card-body p-4">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="amount" class="form-label fw-medium">
+                  Loan Amount (₹) <span class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                  <span class="input-group-text">₹</span>
+                  <input
+                    id="amount"
+                    type="text"
+                    formControlName="amount"
+                    [class]="'form-control ' + (isFieldInvalid('amount') ? 'is-invalid' : '')"
+                    placeholder="Enter loan amount"
+                    (input)="formatCurrency($event, 'amount')"
+                  />
+                  @if (getFieldError('amount')) {
+                    <div class="invalid-feedback">{{ getFieldError('amount') }}</div>
+                  }
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="purpose" class="form-label fw-medium">
+                  Purpose of Loan <span class="text-danger">*</span>
+                </label>
+                <select
+                  id="purpose"
+                  formControlName="purpose"
+                  [class]="'form-select ' + (isFieldInvalid('purpose') ? 'is-invalid' : '')"
+                >
+                  <option value="">Select loan purpose</option>
+                  @for (purpose of loanPurposes; track purpose.value) {
+                    <option [value]="purpose.value">{{ purpose.label }}</option>
+                  }
+                </select>
+                @if (getFieldError('purpose')) {
+                  <div class="invalid-feedback">{{ getFieldError('purpose') }}</div>
+                }
+              </div>
+
+              <div class="col-md-6">
+                <label for="duration" class="form-label fw-medium">
+                  Loan Duration <span class="text-danger">*</span>
+                </label>
+                <select
+                  id="duration"
+                  formControlName="duration"
+                  [class]="'form-select ' + (isFieldInvalid('duration') ? 'is-invalid' : '')"
+                >
+                  <option value="">Select duration</option>
+                  @for (duration of loanDurations; track duration.value) {
+                    <option [value]="duration.value">{{ duration.label }}</option>
+                  }
+                </select>
+                @if (getFieldError('duration')) {
+                  <div class="invalid-feedback">{{ getFieldError('duration') }}</div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Action Buttons -->
+    <div class="row mt-4">
+      <div class="col-12 d-flex justify-content-between">
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-lg px-4 py-3"
+          (click)="onBack()">
+          <lucide-icon [img]="ArrowLeftIcon" class="me-2" style="width: 1.25rem; height: 1.25rem;"></lucide-icon>
+          Back to Review
+        </button>
+
+        <div class="d-flex gap-3">
+          <button
+            type="button"
+            class="btn btn-outline-danger btn-lg px-4 py-3"
+            (click)="onCancel()">
+            <lucide-icon [img]="XIcon" class="me-2" style="width: 1.25rem; height: 1.25rem;"></lucide-icon>
+            Cancel All Changes
+          </button>
+
+          <button
+            type="submit"
+            [disabled]="editForm.invalid"
+            class="btn btn-success btn-lg px-5 py-3">
+            <lucide-icon [img]="SaveIcon" class="me-2" style="width: 1.25rem; height: 1.25rem;"></lucide-icon>
+            Save Changes
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
